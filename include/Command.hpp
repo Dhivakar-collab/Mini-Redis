@@ -1,0 +1,46 @@
+#pragma once
+
+#include "store.hpp"
+#include <string>
+
+class Command {
+public:
+    virtual std::string execute(Store& store) = 0;
+    virtual ~Command();
+
+    Command(const Command&) = delete;
+    Command operator=(const Command&) = delete;
+};
+
+class SetCommand: public Command {
+    std::string key_;
+    std::string value_;
+
+public:
+    SetCommand(std::string key, std::string value);
+    std::string execute(Store& store) override;
+};
+
+class GetCommand: public Command {
+    std::string key_;
+
+public:
+    explicit GetCommand(std::string key);
+    std::string execute(Store& store) override;
+};
+
+class DelCommand: public Command {
+    std::string key_;
+
+public:
+    explicit DelCommand(std::string key);
+    std::string execute(Store& store) override;
+};
+
+class ExistsCommand: public Command {
+    std::string key_;
+
+public:
+    explicit ExistsCommand(std::string key);
+    std::string execute(Store& store) override;
+};
