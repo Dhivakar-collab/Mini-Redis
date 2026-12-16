@@ -6,10 +6,11 @@
 class Command {
 public:
     virtual std::string execute(Store& store) = 0;
+    Command() = default;
     virtual ~Command();
 
     Command(const Command&) = delete;
-    Command operator=(const Command&) = delete;
+    Command& operator=(const Command&) = delete;
 };
 
 class SetCommand: public Command {
@@ -43,4 +44,12 @@ class ExistsCommand: public Command {
 public:
     explicit ExistsCommand(std::string key);
     std::string execute(Store& store) override;
+};
+
+class ErrorCommand: public Command {
+    std::string msg_;
+
+public:
+    explicit ErrorCommand(std::string msg);
+    std::string execute(Store&) override;
 };

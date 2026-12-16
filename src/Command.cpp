@@ -43,3 +43,10 @@ std::string ExistsCommand::execute(Store& store) {
     }
     return "0";
 }
+
+// ErrorCommand functions
+ErrorCommand::ErrorCommand(std::string msg): msg_(std::move(msg)) {}
+
+std::string ErrorCommand::execute(Store&) {
+    return msg_;
+}
