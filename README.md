@@ -1,4 +1,70 @@
-Mini-Redis, 
+# Mini-Redis
+
+A small Redis-inspired in-memory key-value store written in **C++17**, built stage by stage to learn object-oriented design, data structures, systems programming and networking.
+
+> **Status: in progress.** Stage 1 (core store + command loop) is nearly complete. See the [roadmap](#roadmap).
+
+## Features (so far)
+
+- In-memory key-value store with a clean data layer (`Store`)
+- Commands: `SET`, `GET`, `DEL`, `EXISTS`
+- Polymorphic `Command` hierarchy: one class per command behind an abstract base
+- Text-line parser plus factory that turns input into a `std::unique_ptr<Command>`
+- Interactive REPL loop, with an end-to-end test
+
+## Quick start
+
+<!-- Replace with the real build command -->
+
+## Example session
+
+<!-- Write the program's actual output -->
+
+## Design
+
+| Component | Responsibility |
+|---|---|
+| `Store` | Owns the data; the only place keys and values live |
+| `Command` (abstract) | Interface: `execute(Store&)` returns a result |
+| `SetCommand`, `GetCommand`, `DelCommand`, `ExistsCommand` | One concrete command each |
+| Parser / factory | Splits a text line into tokens and builds the matching `unique_ptr<Command>` |
+| REPL | Reads a line, parses it, executes the command, prints the result |
+
+**Why this shape?**
+- A command hierarchy means a new command is one new class plus one factory entry, so the core loop never changes.
+- `unique_ptr` makes ownership explicit, with no raw `new`/`delete` and no leaks.
+- Keeping the data layer separate from parsing and I/O lets the store be tested without the REPL, and reused later by the network server.
+
+## Project structure
+
+```
+mini-redis/
+├── src/        # Store, commands, parser/factory, main (REPL)
+├── include/    # headers
+├── tests/      # end-to-end and unit tests
+├── README.md
+
+```
+
+## Testing
+
+```bash
+# example, adjust to your setup
+./tests/run_tests.sh
+```
+
+## Roadmap
+
+| Stage | What gets built | What it teaches | Status |
+|---|---|---|---|
+| 1 | Key-value store + command loop | OOP design, hash maps, ownership | Almost done (final end-to-end test pending) |
+| 2 | TTL expiry + LRU eviction | Hash map + linked list design, time handling | Planned |
+| 3 | TCP server for many clients | Sockets, concurrency, epoll/threads | Planned |
+| 4 | Append-only-file persistence + benchmarks | Durability, crash recovery, performance measurement | Planned |
+
+## Author
+
+Dhivakar S, B.Tech CSE, IIT Madras
 
 A few design decisions to note:
 

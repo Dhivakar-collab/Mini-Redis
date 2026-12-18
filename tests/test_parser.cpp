@@ -79,5 +79,9 @@ int main() {
     assert(run(s, "dEl nl") == "1");
     assert(run(s, "del nl") == "0");
 
+    assert(run(s, "GET").find("GET <key>") != std::string::npos);
+    assert(run(s, "SET a").find("SET <key> <value>") != std::string::npos);
+    assert(run(s, "FLY a").find("FLY") != std::string::npos);
+
     std::cout << "All Parser tests passed\n";
 }

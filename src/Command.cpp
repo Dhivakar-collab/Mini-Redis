@@ -3,6 +3,13 @@
 #include <optional>
 
 Command::~Command() = default;
+bool Command::should_quit() const {
+    return false;
+}
+
+bool Command::print_blank() const {
+    return false;
+}
 
 // SetCommand functions
 SetCommand::SetCommand(std::string key, std::string value)
@@ -49,4 +56,17 @@ ErrorCommand::ErrorCommand(std::string msg): msg_(std::move(msg)) {}
 
 std::string ErrorCommand::execute(Store&) {
     return msg_;
+}
+
+bool ErrorCommand::print_blank() const {
+    if (msg_ == "blank") return true;
+    return false;
+}
+
+ExitCommand::ExitCommand() {}
+
+std::string ExitCommand::execute(Store&) {return "";}
+
+bool ExitCommand::should_quit() const {
+    return true;
 }
