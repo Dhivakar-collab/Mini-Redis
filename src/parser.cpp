@@ -7,10 +7,10 @@
 
 
 namespace {
-    struct trie {
-        std::size_t size;
-        std::string msg;
-        std::unique_ptr<Command>(*func_)(std::vector<std::string>&);
+    struct CommandSpec {
+        std::size_t token_count;
+        std::string usage;
+        std::unique_ptr<Command>(*build)(std::vector<std::string>&);
     };
 
     void ToUpperCase(std::string& cmd) {
@@ -40,13 +40,14 @@ namespace {
     }
 
 
-    std::unordered_map<std::string, trie>& get_pass() {
-        static std::unordered_map<std::string, trie> pass = {
+    std::unordered_map<std::string, CommandSpec>& get_pass() {
+        static std::unordered_map<std::string, CommandSpec> pass = {
             {"SET", {3, "Usage: SET <key> <value>" , Func_Set}},
             {"GET", {2, "Usage: GET <key>", Func_Get}},
             {"EXISTS", {2, "Usage: EXISTS <key>", Func_Exists}},
             {"DEL", {2, "Usage: DEL <key>", Func_Del}},
-            {"EXIT", {1, "Usage: EXIT", Func_Exit}}
+            {"EXIT", {1, "Usage: EXIT", Func_Exit}},
+            {"QUIT", {1, "Usage: QUIT", Func_Exit}}
         };
 
         return pass;
@@ -61,20 +62,19 @@ std::unique_ptr<Command> parse(const std::string& line) {
     while (iss >> word) tokens.push_back(std::move(word));
 
     if (tokens.empty()) {
-        return std::make_unique<ErrorCommand>("blank");
+        return std::make_unique<BlankCommand>();
     }
 
     ToUpperCase(tokens[0]);
-    if (tokens[0] == "QUIT") tokens[0] = "EXIT";
     
     auto& pass = get_pass();
     auto it = pass.find(tokens[0]);
 
     if (it != pass.end()) {
-        if (tokens.size() != it->second.size) return std::make_unique<ErrorCommand>("Error...Wrong no. of arguements for " 
-            + it->first + "(expected " + std::to_string(it->second.size) + ", got " + std::to_string(tokens.size()) + ")" + it->second.msg); 
+        if (tokens.size() != it->second.token_count) return std::make_unique<ErrorCommand>("Error...Wrong no. of arguments for " 
+            + it->first + "(expected " + std::to_string(it->second.token_count - 1) + ", got " + std::to_string(tokens.size() - 1) + ") " + it->second.usage); 
 
-        return it->second.func_(tokens);
+        return it->second.build(tokens);
     }
     else {
         return std::make_unique<ErrorCommand>("Error...Unknown Command " + tokens[0]);

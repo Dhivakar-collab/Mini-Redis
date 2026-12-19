@@ -12,7 +12,7 @@ public:
     Command(const Command&) = delete;
     Command& operator=(const Command&) = delete;
     virtual bool should_quit() const;
-    virtual bool print_blank() const;
+    virtual bool is_silent() const;
 };
 
 class SetCommand: public Command {
@@ -54,7 +54,6 @@ class ErrorCommand: public Command {
 public:
     explicit ErrorCommand(std::string msg);
     std::string execute(Store&) override;
-    bool print_blank() const override;
 };
 
 class ExitCommand: public Command {
@@ -62,4 +61,11 @@ public:
     ExitCommand();
     std::string execute(Store&) override;
     bool should_quit() const override;
+};
+
+class BlankCommand: public Command {
+public:
+    BlankCommand();
+    std::string execute(Store&) override;
+    bool is_silent() const override;
 };

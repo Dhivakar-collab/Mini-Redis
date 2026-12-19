@@ -7,7 +7,7 @@ bool Command::should_quit() const {
     return false;
 }
 
-bool Command::print_blank() const {
+bool Command::is_silent() const {
     return false;
 }
 
@@ -58,11 +58,7 @@ std::string ErrorCommand::execute(Store&) {
     return msg_;
 }
 
-bool ErrorCommand::print_blank() const {
-    if (msg_ == "blank") return true;
-    return false;
-}
-
+// ExitCommand functions
 ExitCommand::ExitCommand() {}
 
 std::string ExitCommand::execute(Store&) {return "";}
@@ -70,3 +66,12 @@ std::string ExitCommand::execute(Store&) {return "";}
 bool ExitCommand::should_quit() const {
     return true;
 }
+
+// BlankCommand functions 
+bool BlankCommand::is_silent() const {
+    return true;
+}
+
+BlankCommand::BlankCommand() {}
+
+std::string BlankCommand::execute(Store&) {return "";}
